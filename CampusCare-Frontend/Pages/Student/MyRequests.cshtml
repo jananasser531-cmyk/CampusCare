@@ -1,0 +1,69 @@
+@page
+@{
+    ViewData["Title"] = "My requests";
+
+    // TODO (Tolba): replace this sample data with the logged-in student's tickets from the database.
+    var tickets = new[]
+    {
+        new { Id = "CC001", Subject = "Projector not working", Category = "IT Support", Status = "In Progress", Date = "15 Nov 2026", Update = "Agent started working" },
+        new { Id = "CC002", Subject = "Broken chair",          Category = "Furniture",  Status = "Open",        Date = "14 Nov 2026", Update = "Ticket submitted" },
+        new { Id = "CC003", Subject = "Wi-Fi issue",           Category = "IT Support", Status = "Resolved",    Date = "12 Nov 2026", Update = "Router replaced" }
+    };
+    var statuses = new[] { "Open", "In Progress", "Waiting for Requester", "Resolved", "Closed" };
+    var categories = new[] { "IT Support", "Electrical", "Plumbing", "Furniture", "Cleaning", "Other" };
+}
+
+<div class="container">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center page-title gap-2">
+        <h1 class="h2 mb-0">My requests</h1>
+        <a class="btn btn-primary" asp-page="/Student/CreateTicket">New request</a>
+    </div>
+
+    <div class="cc-card">
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <label for="searchBox" class="visually-hidden">Search requests</label>
+                <input type="search" id="searchBox" class="form-control" placeholder="Search by ticket number or subject">
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="statusFilter" class="visually-hidden">Filter by status</label>
+                <select id="statusFilter" class="form-select">
+                    <option value="">All statuses</option>
+                    @foreach (var s in statuses) { <option value="@s">@s</option> }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="categoryFilter" class="visually-hidden">Filter by category</label>
+                <select id="categoryFilter" class="form-select">
+                    <option value="">All categories</option>
+                    @foreach (var c in categories) { <option value="@c">@c</option> }
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table id="requestsTable" class="table table-cc align-middle mb-0">
+                <thead>
+                    <tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Submitted</th><th>Latest update</th><th></th></tr>
+                </thead>
+                <tbody>
+                @foreach (var t in tickets)
+                {
+                    <tr data-status="@t.Status" data-category="@t.Category">
+                        <td>@t.Id</td>
+                        <td>@t.Subject<br><small class="text-secondary">@t.Category</small></td>
+                        <td><partial name="_StatusBadge" model="@t.Status" /></td>
+                        <td>@t.Date</td>
+                        <td>@t.Update</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="/Student/TicketDetails" asp-route-id="@t.Id">View details</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <p id="noResults" class="text-secondary text-center mt-3 mb-0 @(tickets.Length == 0 ? "" : "d-none")">
+            No requests match your search. Try a different filter or <a asp-page="/Student/CreateTicket">create a new request</a>.
+        </p>
+    </div>
+</div>

@@ -1,0 +1,39 @@
+@page
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero">
+    <div class="container">
+        <h1>Fix it faster. Tell us what's broken.</h1>
+        <p class="mt-3">CampusCare is Ain Shams University's maintenance request platform.
+           Report campus problems, track your requests, and stay updated on their progress.</p>
+        <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+            <a class="btn btn-accent btn-lg" asp-page="/Student/CreateTicket">Submit a request</a>
+            <a class="btn btn-outline-light btn-lg" asp-page="/Account/Login">Log in</a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <h2 class="mb-4">How it works</h2>
+            <ol class="steps">
+                <li><strong>Create an account.</strong><br>Sign up with your university email.</li>
+                <li><strong>Describe the problem.</strong><br>Add the location, a short description and an optional photo.</li>
+                <li><strong>Follow the progress.</strong><br>See status changes and replies from the support team.</li>
+                <li><strong>Confirm the fix.</strong><br>Mark it resolved, or reopen it if the problem is still there.</li>
+            </ol>
+        </div>
+        <div class="col-lg-6">
+            <h2 class="mb-4">What you can report</h2>
+            <div class="row g-3">
+                <div class="col-6"><div class="cc-card h-100"><strong>IT support</strong><br><small class="text-secondary">Projectors, Wi-Fi, computers</small></div></div>
+                <div class="col-6"><div class="cc-card h-100"><strong>Electrical</strong><br><small class="text-secondary">Lights, sockets, air conditioning</small></div></div>
+                <div class="col-6"><div class="cc-card h-100"><strong>Plumbing</strong><br><small class="text-secondary">Leaks, taps, restrooms</small></div></div>
+                <div class="col-6"><div class="cc-card h-100"><strong>Furniture</strong><br><small class="text-secondary">Chairs, desks, doors</small></div></div>
+            </div>
+        </div>
+    </div>
+</section>

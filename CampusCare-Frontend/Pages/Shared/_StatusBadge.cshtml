@@ -1,0 +1,14 @@
+@* Usage: <partial name="_StatusBadge" model="@ticket.Status" /> *@
+@model string
+@{
+    var css = Model switch
+    {
+        "Open"                  => "status-open",
+        "In Progress"           => "status-progress",
+        "Waiting for Requester" => "status-waiting",
+        "Resolved"              => "status-resolved",
+        "Closed"                => "status-closed",
+        _                       => "status-closed"
+    };
+}
+<span class="status-badge @css">@Model</span>

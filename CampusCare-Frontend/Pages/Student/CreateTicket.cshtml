@@ -1,0 +1,86 @@
+@page
+@{
+    ViewData["Title"] = "New request";
+
+    // TODO (Tolba): load categories/priorities from the database if they are stored there.
+    var categories = new[] { "IT Support", "Electrical", "Plumbing", "Furniture", "Cleaning", "Other" };
+    var priorities = new[] { "Low", "Medium", "High", "Urgent" };
+}
+
+<div class="container">
+    <div class="page-title">
+        <h1 class="h2 mb-1">New maintenance request</h1>
+        <p class="text-secondary mb-0">Fields marked <span class="req-star">*</span> are required.</p>
+    </div>
+
+    @* TODO (Tolba): set TempData["Success"] / TempData["Error"] after saving the ticket *@
+    @if (TempData["Success"] is string ok)
+    {
+        <div class="alert alert-success" role="alert">
+            @ok <a asp-page="/Student/MyRequests" class="alert-link">View my requests</a>
+        </div>
+    }
+    @if (TempData["Error"] is string err)
+    {
+        <div class="alert alert-danger" role="alert">@err</div>
+    }
+
+    <div class="cc-card">
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label for="subject" class="form-label">Subject <span class="req-star">*</span></label>
+                    <input type="text" id="subject" name="Input.Subject" class="form-control"
+                           maxlength="120" placeholder="Projector not working" required>
+                    <div class="invalid-feedback">Give your request a short subject.</div>
+                </div>
+
+                <div class="col-12">
+                    <label for="description" class="form-label">Description <span class="req-star">*</span></label>
+                    <textarea id="description" name="Input.Description" class="form-control" rows="5"
+                              minlength="10" maxlength="2000"
+                              placeholder="The projector in classroom 204 does not display anything." required></textarea>
+                    <div class="invalid-feedback">Describe the problem in at least 10 characters.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="category" class="form-label">Category <span class="req-star">*</span></label>
+                    <select id="category" name="Input.Category" class="form-select" required>
+                        <option value="" selected disabled>Choose a category</option>
+                        @foreach (var c in categories) { <option value="@c">@c</option> }
+                    </select>
+                    <div class="invalid-feedback">Choose a category.</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="priority" class="form-label">Priority <span class="req-star">*</span></label>
+                    <select id="priority" name="Input.Priority" class="form-select" required>
+                        <option value="" selected disabled>Choose a priority</option>
+                        @foreach (var p in priorities) { <option value="@p">@p</option> }
+                    </select>
+                    <div class="invalid-feedback">Choose a priority.</div>
+                </div>
+
+                <div class="col-12">
+                    <label for="location" class="form-label">Location <span class="req-star">*</span></label>
+                    <input type="text" id="location" name="Input.Location" class="form-control"
+                           maxlength="120" placeholder="Building A, Room 204" required>
+                    <div class="invalid-feedback">Tell us where the problem is.</div>
+                </div>
+
+                <div class="col-12">
+                    <label for="image" class="form-label">Photo (optional)</label>
+                    <input type="file" id="image" name="Input.Image" class="form-control" accept="image/jpeg,image/png,image/webp">
+                    <div class="form-text">JPG, PNG or WEBP, up to 5 MB.</div>
+                    <div class="invalid-feedback">Choose a valid image.</div>
+                    <img id="imagePreview" class="attach-thumb mt-2 d-none" style="max-height:200px" alt="Preview of the selected image">
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Send request</button>
+                <a class="btn btn-outline-secondary" asp-page="/Student/Dashboard">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,131 @@
+@page "{id}"
+@{
+    var id = RouteData.Values["id"]?.ToString() ?? "";
+    ViewData["Title"] = "Request " + id;
+
+    // TODO (Tolba): replace all sample data below with the ticket loaded from the database.
+    // IMPORTANT: only PUBLIC comments may be sent to this page. Internal staff notes must be filtered out in the backend.
+    var status = "Resolved"; // try: Open, In Progress, Waiting for Requester, Resolved, Closed
+    var assignedAgent = "Support Agent 01";
+    var history = new[]
+    {
+        new { Status = "Open",                  When = "15 Nov 2026", Note = "Ticket submitted" },
+        new { Status = "In Progress",           When = "15 Nov 2026", Note = "Agent started working" },
+        new { Status = "Waiting for Requester", When = "16 Nov 2026", Note = "More information requested" },
+        new { Status = "Resolved",              When = "17 Nov 2026", Note = "Projector cable replaced" }
+    };
+    var comments = new[]
+    {
+        new { Author = "Support Agent 01", Mine = false, When = "16 Nov 2026", Text = "Is the projector showing any light at all?" },
+        new { Author = "You",              Mine = true,  When = "16 Nov 2026", Text = "Yes, but the screen stays blank." }
+    };
+    var attachments = new string[] { /* e.g. "/uploads/cc001-photo.jpg" */ };
+    var canComment = status != "Closed";
+}
+
+<div class="container">
+    <div class="page-title d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+        <div>
+            <a asp-page="/Student/MyRequests" class="small">&larr; Back to my requests</a>
+            <h1 class="h2 mb-0 mt-1">@id &middot; Projector not working</h1>
+        </div>
+        <div class="text-md-end">
+            <partial name="_StatusBadge" model="@status" />
+            <div class="text-secondary small mt-1">Assigned to @assignedAgent</div>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string ok) { <div class="alert alert-success" role="alert">@ok</div> }
+    @if (TempData["Error"] is string err)  { <div class="alert alert-danger" role="alert">@err</div> }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <section class="cc-card mb-4" aria-labelledby="infoHeading">
+                <h2 id="infoHeading" class="h5 mb-3">Request information</h2>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Ticket number</dt><dd class="col-sm-8">@id</dd>
+                    <dt class="col-sm-4">Subject</dt><dd class="col-sm-8">Projector not working</dd>
+                    <dt class="col-sm-4">Description</dt><dd class="col-sm-8">The projector in classroom 204 is not displaying anything.</dd>
+                    <dt class="col-sm-4">Category</dt><dd class="col-sm-8">IT Support</dd>
+                    <dt class="col-sm-4">Location</dt><dd class="col-sm-8">Building A, Room 204</dd>
+                    <dt class="col-sm-4">Priority</dt><dd class="col-sm-8">Medium</dd>
+                    <dt class="col-sm-4">Submitted</dt><dd class="col-sm-8 mb-0">15 Nov 2026</dd>
+                </dl>
+            </section>
+
+            <section class="cc-card mb-4" aria-labelledby="commentsHeading">
+                <h2 id="commentsHeading" class="h5 mb-3">Comments</h2>
+                @if (comments.Length == 0)
+                {
+                    <p class="text-secondary">No comments yet.</p>
+                }
+                @foreach (var c in comments)
+                {
+                    <div class="comment @(c.Mine ? "mine" : "")">
+                        <div class="d-flex justify-content-between"><span class="who">@c.Author</span><span class="when">@c.When</span></div>
+                        <div>@c.Text</div>
+                    </div>
+                }
+
+                @if (canComment)
+                {
+                    <form method="post" asp-page-handler="Comment" asp-route-id="@id" class="needs-validation mt-3" novalidate>
+                        <label for="commentText" class="form-label">Add a comment</label>
+                        <textarea id="commentText" name="Input.Comment" class="form-control" rows="3" maxlength="1000" required></textarea>
+                        <div class="invalid-feedback">Write a comment before sending.</div>
+                        <button type="submit" class="btn btn-primary mt-2">Send comment</button>
+                    </form>
+                }
+            </section>
+
+            <section class="cc-card" aria-labelledby="attachHeading">
+                <h2 id="attachHeading" class="h5 mb-3">Attachments</h2>
+                @if (attachments.Length == 0)
+                {
+                    <p class="text-secondary mb-0">No attachments on this request.</p>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var a in attachments)
+                        {
+                            <div class="col-6 col-md-4"><a href="@a" target="_blank" rel="noopener"><img class="attach-thumb" src="@a" alt="Attachment"></a></div>
+                        }
+                    </div>
+                }
+            </section>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="cc-card mb-4" aria-labelledby="historyHeading">
+                <h2 id="historyHeading" class="h5 mb-3">Status history</h2>
+                <ul class="timeline">
+                    @foreach (var h in history)
+                    {
+                        <li>
+                            <partial name="_StatusBadge" model="@h.Status" />
+                            <div class="when">@h.When</div>
+                            <div>@h.Note</div>
+                        </li>
+                    }
+                </ul>
+            </section>
+
+            @if (status == "Resolved")
+            {
+                <section class="cc-card" aria-labelledby="resolveHeading">
+                    <h2 id="resolveHeading" class="h5">Is the problem fixed?</h2>
+                    <p class="text-secondary">Confirm to close this request, or reopen it if the problem is still there.</p>
+                    <div class="d-flex flex-column flex-sm-row gap-2">
+                        <form method="post" asp-page-handler="Confirm" asp-route-id="@id" class="m-0">
+                            <button type="submit" class="btn btn-primary w-100">Confirm it's fixed</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reopen" asp-route-id="@id" class="m-0">
+                            <button type="submit" class="btn btn-outline-danger w-100">Reopen request</button>
+                        </form>
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+</div>

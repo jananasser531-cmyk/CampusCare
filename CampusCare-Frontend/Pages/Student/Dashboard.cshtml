@@ -1,0 +1,65 @@
+@page
+@{
+    ViewData["Title"] = "Dashboard";
+
+    // TODO (Tolba): replace this sample data with data from the database / PageModel.
+    var studentName = User.Identity?.Name ?? "Student";
+    var stats = new { Total = 3, Open = 1, InProgress = 1, Resolved = 1 };
+    var recent = new[]
+    {
+        new { Id = "CC001", Subject = "Projector not working", Status = "In Progress" },
+        new { Id = "CC002", Subject = "Broken chair",          Status = "Open" },
+        new { Id = "CC003", Subject = "Wi-Fi issue",           Status = "Resolved" }
+    };
+}
+
+<div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center page-title gap-3">
+        <div>
+            <h1 class="h2 mb-1">Welcome back, @studentName</h1>
+            <p class="text-secondary mb-0">Here is where your requests stand today.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary" asp-page="/Student/CreateTicket">Create a new request</a>
+            <a class="btn btn-outline-primary" asp-page="/Student/MyRequests">View my requests</a>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="cc-card stat s-total"><div class="num">@stats.Total</div><div class="text-secondary">Total requests</div></div></div>
+        <div class="col-6 col-lg-3"><div class="cc-card stat s-open"><div class="num">@stats.Open</div><div class="text-secondary">Open</div></div></div>
+        <div class="col-6 col-lg-3"><div class="cc-card stat s-progress"><div class="num">@stats.InProgress</div><div class="text-secondary">In progress</div></div></div>
+        <div class="col-6 col-lg-3"><div class="cc-card stat s-resolved"><div class="num">@stats.Resolved</div><div class="text-secondary">Resolved</div></div></div>
+    </div>
+
+    <div class="cc-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h5 mb-0">Recent requests</h2>
+            <a asp-page="/Student/MyRequests">See all</a>
+        </div>
+
+        @if (recent.Length == 0)
+        {
+            <p class="text-secondary mb-0">You have not sent any requests yet. <a asp-page="/Student/CreateTicket">Create your first request</a>.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-cc align-middle mb-0">
+                    <thead><tr><th>Ticket</th><th>Subject</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var t in recent)
+                    {
+                        <tr>
+                            <td>@t.Id</td>
+                            <td>@t.Subject</td>
+                            <td><partial name="_StatusBadge" model="@t.Status" /></td>
+                            <td class="text-end"><a class="btn btn-sm btn-outline-primary" asp-page="/Student/TicketDetails" asp-route-id="@t.Id">View</a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
