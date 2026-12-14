@@ -1,0 +1,22 @@
+@page
+@model CampusCare.Pages.Admin.Tickets.IndexModel
+@{
+    ViewData["Title"] = "All tickets";
+    var statuses = new[] { "Open", "In Progress", "Waiting for Requester", "Resolved", "Closed" };
+    var priorities = new[] { "Low", "Medium", "High", "Urgent" };
+}
+
+<h1>All tickets</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-lg-4"><input asp-for="Search" class="form-control" placeholder="Search number, subject, or description" /></div>
+    <div class="col-md-3 col-lg-2"><select asp-for="Status" class="form-select"><option value="">All statuses</option>@foreach (var s in statuses) { <option value="@s">@s</option> }</select></div>
+    <div class="col-md-3 col-lg-2"><select asp-for="CategoryId" class="form-select"><option value="">All categories</option>@foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }</select></div>
+    <div class="col-md-3 col-lg-2"><select asp-for="Priority" class="form-select"><option value="">All priorities</option>@foreach (var p in priorities) { <option value="@p">@p</option> }</select></div>
+    <div class="col-auto"><button class="btn btn-primary">Filter</button></div>
+</form>
+<div class="table-responsive"><table class="table table-striped align-middle">
+<thead><tr><th>Ticket</th><th>Subject</th><th>Category</th><th>Requester</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+<tbody>@foreach (var ticket in Model.Tickets) {
+    <tr><td><a asp-page="Details" asp-route-id="@ticket.Id">@ticket.TicketNumber</a></td><td>@ticket.Subject</td><td>@ticket.Category.Name</td><td>@ticket.Requester.FullName</td><td>@ticket.Priority</td><td>@ticket.Status</td><td>@ticket.UpdatedAt.ToLocalTime().ToString("g")</td></tr>
+}</tbody>
+</table></div>

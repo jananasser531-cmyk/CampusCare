@@ -1,0 +1,34 @@
+@page
+@model CampusCare.Pages.Notifications.IndexModel
+@{ ViewData["Title"] = "Notifications"; }
+<h1>Notifications</h1>
+@if (Model.Items.Count == 0)
+{
+    <p>You have no notifications.</p>
+}
+else
+{
+    <div class="list-group">
+    @foreach (var item in Model.Items)
+    {
+        <article class="list-group-item @(item.IsRead ? "" : "list-group-item-primary")">
+            <div class="d-flex justify-content-between gap-3">
+                <div><p class="mb-1">@item.Message</p><small>@item.CreatedAt.ToLocalTime().ToString("g")</small>
+                    @if (item.Ticket is not null && User.IsInRole("Administrator"))
+                    {
+                        <div><a asp-page="/Admin/Tickets/Details" asp-route-id="@item.TicketId">Open related ticket</a></div>
+                    }
+                    else if (item.Ticket is not null && User.IsInRole("SupportAgent") && item.Ticket.AssignedAgentId == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+                    {
+                        <div><a asp-page="/Agent/TicketDetails" asp-route-id="@item.TicketId">Open related ticket</a></div>
+                    }
+                </div>
+                @if (!item.IsRead)
+                {
+                    <form method="post" asp-page-handler="Read"><input type="hidden" name="id" value="@item.Id" /><button class="btn btn-sm btn-outline-secondary">Mark read</button></form>
+                }
+            </div>
+        </article>
+    }
+    </div>
+}

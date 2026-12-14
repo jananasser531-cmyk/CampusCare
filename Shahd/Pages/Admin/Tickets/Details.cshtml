@@ -1,0 +1,38 @@
+@page "{id:int}"
+@model CampusCare.Pages.Admin.Tickets.DetailsModel
+@{
+    ViewData["Title"] = "Ticket details";
+}
+<h1>Ticket @Model.Ticket?.TicketNumber</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (Model.Ticket is { } ticket)
+{
+    <dl class="row">
+        <dt class="col-sm-3">Subject</dt><dd class="col-sm-9">@ticket.Subject</dd>
+        <dt class="col-sm-3">Description</dt><dd class="col-sm-9">@ticket.Description</dd>
+        <dt class="col-sm-3">Location</dt><dd class="col-sm-9">@ticket.Location</dd>
+        <dt class="col-sm-3">Category</dt><dd class="col-sm-9">@ticket.Category.Name</dd>
+        <dt class="col-sm-3">Requester</dt><dd class="col-sm-9">@ticket.Requester.FullName</dd>
+        <dt class="col-sm-3">Priority and status</dt><dd class="col-sm-9">@ticket.Priority · @ticket.Status</dd>
+        <dt class="col-sm-3">Resolution</dt><dd class="col-sm-9">@ticket.ResolutionSummary</dd>
+    </dl>
+    <section class="card my-4"><div class="card-body">
+        <h2 class="h4">Assignment</h2>
+        <form method="post" asp-page-handler="Assign">
+            <input type="hidden" name="id" value="@ticket.Id" />
+            <label asp-for="Input.AgentId" class="form-label">Support agent</label>
+            <select asp-for="Input.AgentId" class="form-select"><option value="">Unassigned</option>@foreach (var agent in Model.Agents) { <option value="@agent.Id">@agent.FullName (@agent.Email)</option> }</select>
+            <span asp-validation-for="Input.AgentId" class="text-danger"></span>
+            <button class="btn btn-primary mt-3">Save assignment</button>
+        </form>
+    </div></section>
+    <h2 class="h4">Comments and staff notes</h2>
+    @foreach (var comment in Model.Comments)
+    {
+        <article class="border rounded p-3 mb-2"><strong>@comment.User.FullName</strong> · @comment.CreatedAt.ToLocalTime().ToString("g")
+            @if (comment.IsInternal) { <span class="badge text-bg-secondary">Internal</span> }
+            <p class="mb-0 mt-2" style="white-space: pre-wrap">@comment.Content</p>
+        </article>
+    }
+}
+<a asp-page="Index" class="btn btn-link">Back to tickets</a>

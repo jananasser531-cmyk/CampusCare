@@ -1,0 +1,16 @@
+﻿@page
+@model IndexModel
+@{ ViewData["Title"] = "CampusCare"; }
+<section class="py-5 text-center">
+    <p class="text-uppercase text-muted mb-2">CampusCare</p>
+    <h1 class="display-5 fw-semibold">Campus maintenance, in one place</h1>
+    <p class="lead text-muted mt-3">Track requests, coordinate support, and keep campus services moving.</p>
+    @if (User.IsInRole("SupportAgent"))
+    {
+        <a asp-page="/Agent/AssignedTickets" class="btn btn-primary btn-lg mt-3">Open assigned tickets</a>
+    }
+    else if (User.IsInRole("Administrator"))
+    {
+        <a asp-page="/Admin/Index" class="btn btn-primary btn-lg mt-3">Open administration</a>
+    }
+</section>

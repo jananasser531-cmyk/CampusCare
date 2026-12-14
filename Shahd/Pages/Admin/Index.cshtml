@@ -1,0 +1,13 @@
+@page
+@model CampusCare.Pages.Admin.IndexModel
+@{ ViewData["Title"] = "Administration"; }
+<h1>Administration</h1>
+<div class="row g-3 my-3">
+    <div class="col-sm-6 col-lg-3"><div class="card card-body"><span>Total tickets</span><strong class="fs-2">@Model.TotalTickets</strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card card-body"><span>Active work</span><strong class="fs-2">@Model.OpenTickets</strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card card-body"><span>Resolved or closed</span><strong class="fs-2">@Model.ResolvedTickets</strong></div></div>
+    <div class="col-sm-6 col-lg-3"><div class="card card-body"><span>Active support agents</span><strong class="fs-2">@Model.ActiveAgents</strong></div></div>
+</div>
+<nav class="d-flex flex-wrap gap-2 mb-4"><a asp-page="Users" class="btn btn-outline-primary">Manage users</a><a asp-page="/Admin/Categories/Index" class="btn btn-outline-primary">Manage categories</a><a asp-page="/Admin/Tickets/Index" class="btn btn-outline-primary">Manage tickets</a></nav>
+<h2 class="h4">Tickets by category</h2>
+<table class="table"><thead><tr><th>Category</th><th>Tickets</th></tr></thead><tbody>@foreach (var item in Model.ByCategory) { <tr><td>@item.Category</td><td>@item.Count</td></tr> }</tbody></table>

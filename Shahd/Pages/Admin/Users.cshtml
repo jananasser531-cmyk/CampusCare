@@ -1,0 +1,48 @@
+@page
+@model CampusCare.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = "User management";
+}
+
+<h1>User management</h1>
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form method="get" class="row g-2 mb-3">
+    <div class="col-sm-8"><input asp-for="Search" class="form-control" placeholder="Search name or email" /></div>
+    <div class="col-auto"><button class="btn btn-primary">Search</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Account</th><th>Actions</th></tr></thead>
+    <tbody>
+    @foreach (var user in Model.Results)
+    {
+        <tr>
+            <td>@user.Name</td><td>@user.Email</td><td>@user.Role</td>
+            <td>@(user.IsActive ? "Active" : "Inactive")</td>
+            <td class="d-flex flex-wrap gap-2">
+                <form method="post" asp-page-handler="Role" class="d-flex gap-1">
+                    <input type="hidden" name="userId" value="@user.Id" />
+                    <input type="hidden" name="Search" value="@Model.Search" />
+                    <select name="role" class="form-select form-select-sm" aria-label="Role for @user.Name">
+                        @foreach (var role in Model.AvailableRoles)
+                        {
+                            <option value="@role" selected="@(role == user.Role)">@role</option>
+                        }
+                    </select>
+                    <button class="btn btn-sm btn-outline-primary">Save role</button>
+                </form>
+                <form method="post" asp-page-handler="Active">
+                    <input type="hidden" name="userId" value="@user.Id" />
+                    <input type="hidden" name="Search" value="@Model.Search" />
+                    <input type="hidden" name="activate" value="@(!user.IsActive)" />
+                    <button class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")">
+                        @(user.IsActive ? "Deactivate" : "Activate")
+                    </button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>

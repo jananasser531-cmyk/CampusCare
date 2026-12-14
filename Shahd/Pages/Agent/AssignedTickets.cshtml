@@ -1,0 +1,42 @@
+
+@page
+@model CampusCare.Pages.Agent.AssignedTicketsModel
+@{
+    ViewData["Title"] = "My assigned tickets";
+}
+
+<h2>My assigned tickets</h2>
+
+@if (Model.Tickets.Count == 0)
+{
+    <p>You don't have any assigned tickets yet.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Ticket Number</th>
+                <th>Subject</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var ticket in Model.Tickets)
+            {
+                <tr>
+                      <td><a asp-page="TicketDetails" asp-route-id="@ticket.Id">@ticket.TicketNumber</a></td>
+                    <td>@ticket.Subject</td>
+                    <td>@ticket.Category.Name</td>
+                    <td>@ticket.Priority</td>
+                    <td>@ticket.Status</td>
+                    <td>@ticket.CreatedAt.ToString("dd/MM/yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
